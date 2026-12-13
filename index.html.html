@@ -1,0 +1,40 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tranh Luận 02:00</title>
+<style>
+:root{--cream:#f2e6d6;--paper:#fff4e6;--red:#a20d0d;--green:#103d29;--gold:#dfbf75}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--cream);color:var(--green);font-family:Georgia,serif}body{display:grid;place-items:center;overflow:hidden}
+.stage{width:min(100vw,177.78vh);height:min(100vh,56.25vw);min-height:320px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse,#fff8ed,var(--cream) 75%);border:10px solid var(--paper);outline:1px solid #a20d0d66;outline-offset:-17px}
+.corner{position:absolute;width:clamp(75px,14vw,180px);height:auto}.tl{top:0;left:0}.br{right:0;bottom:0;transform:rotate(180deg)}
+.header{position:absolute;top:9%;left:8%;right:8%;display:flex;justify-content:space-between;font:bold clamp(9px,1vw,14px) Arial;letter-spacing:.2em}
+.live{color:var(--red)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:8px;box-shadow:0 0 0 4px #a20d0d20}
+.kicker{font-style:italic;font-size:clamp(17px,2vw,28px);margin-bottom:1.5%}
+.clock{font-size:clamp(78px,14vw,180px);font-weight:bold;line-height:1;color:var(--red);letter-spacing:.035em;font-variant-numeric:tabular-nums}
+.caption{margin-top:2%;font:bold clamp(9px,1vw,13px) Arial;letter-spacing:.34em}
+.ornament{width:min(40%,340px);height:2px;background:var(--gold);margin-top:2.2%}
+.track{width:min(60%,700px);height:7px;background:#103d2922;margin-top:3%;border:1px solid #103d2922}.fill{height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--red));transition:width .25s linear}
+.controls{display:flex;gap:12px;margin-top:3.5%;flex-wrap:wrap;justify-content:center}
+button{border:1px solid var(--green);background:transparent;color:var(--green);padding:12px 23px;font:bold 11px Arial;letter-spacing:.12em;cursor:pointer}
+button:hover{background:var(--green);color:white}button.primary{background:var(--red);border-color:var(--red);color:white;min-width:125px}
+.audio-tools{display:flex;gap:10px;align-items:center;margin-top:12px;z-index:2}
+.audio-tools label{border:1px dashed var(--red);padding:8px 12px;color:var(--red);font:bold 10px Arial;cursor:pointer}
+.audio-tools input{display:none}.filename{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#695b4d;font:10px Arial}
+.status{position:absolute;bottom:7%;font:bold 10px Arial;letter-spacing:.17em;text-align:center}.status strong{color:var(--red)}
+@media(max-width:520px){.stage{border-width:6px}.header{top:8%}.track{width:75%}.controls{gap:6px}.controls button{padding:10px}.status{bottom:4%}}
+</style></head><body><main class="stage">
+<svg class="corner tl" viewBox="0 0 180 180"><path d="M0 0H180V20H28V70H130V120H78V150H0V130H58V100H110V90H8V50H0Z" fill="#a20d0d"/><path d="M0 25H145V43H45V85H145V103H95V132H0V112H75V65H25V45H0Z" fill="#c21c17"/></svg>
+<svg class="corner br" viewBox="0 0 180 180"><path d="M0 0H180V20H28V70H130V120H78V150H0V130H58V100H110V90H8V50H0Z" fill="#a20d0d"/><path d="M0 25H145V43H45V85H145V103H95V132H0V112H75V65H25V45H0Z" fill="#c21c17"/></svg>
+<div class="header"><span>TRANH LUẬN</span><span class="live"><i class="dot"></i>LIVE ROUND</span></div>
+<div class="kicker">Thời gian biện luận</div><div class="clock" id="clock">02:00</div><div class="caption">THỜI GIAN CÒN LẠI</div>
+<div class="ornament"></div><div class="track"><div class="fill" id="fill"></div></div>
+<div class="controls"><button class="primary" id="start">BẮT ĐẦU</button><button id="pause">TẠM DỪNG</button><button id="reset">ĐẶT LẠI</button></div>
+<div class="audio-tools"><label for="audioFile">♫ CHỌN NHẠC RIÊNG</label><input id="audioFile" type="file" accept="audio/*"><span class="filename" id="filename">Chưa chọn tệp nhạc</span></div>
+<div class="status" id="status">SẴN SÀNG — <strong>HÃY BẮT ĐẦU</strong></div></main>
+<script>
+(()=>{const TOTAL=120;let remaining=TOTAL,timer=null,audio=null,url=null;const clock=document.getElementById('clock'),fill=document.getElementById('fill'),status=document.getElementById('status'),start=document.getElementById('start'),file=document.getElementById('audioFile');
+function draw(){clock.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');fill.style.width=remaining/TOTAL*100+'%'}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+file.addEventListener('change',()=>{const f=file.files[0];if(!f)return;if(url)URL.revokeObjectURL(url);if(audio)audio.pause();url=URL.createObjectURL(f);audio=new Audio(url);audio.loop=true;document.getElementById('filename').textContent=f.name;status.innerHTML='ĐÃ CHỌN NHẠC — <strong>SẴN SÀNG PHÁT</strong>'});
+function tick(){if(remaining>0){remaining--;draw()}if(remaining===0){stop();if(audio){audio.pause();audio.currentTime=0}status.innerHTML='HẾT GIỜ — <strong>PHẦN TRANH LUẬN KẾT THÚC</strong>';start.textContent='BẮT ĐẦU'}}
+start.addEventListener('click',()=>{if(timer)return;if(remaining===0)remaining=TOTAL;if(audio)audio.play().catch(()=>{});status.innerHTML='ĐANG TRANH LUẬN — <strong>HÃY THUYẾT PHỤC KHÁN GIẢ</strong>';start.textContent='ĐANG CHẠY';draw();timer=setInterval(tick,1000)});
+document.getElementById('pause').addEventListener('click',()=>{stop();if(audio)audio.pause();if(remaining>0)status.innerHTML='ĐÃ TẠM DỪNG — <strong>CHỜ TIẾP TỤC</strong>';start.textContent='TIẾP TỤC'});
+document.getElementById('reset').addEventListener('click',()=>{stop();if(audio){audio.pause();audio.currentTime=0}remaining=TOTAL;draw();start.textContent='BẮT ĐẦU';status.innerHTML='SẴN SÀNG — <strong>HÃY BẮT ĐẦU</strong>'});draw()})();
+</script></body></html>
